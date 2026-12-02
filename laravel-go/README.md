@@ -32,3 +32,20 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Mini Twitter benchmark app
+
+This installation implements the mini Twitter API.
+
+- Tests: `go test ./...` (against the `mt_go_test` database; set `TEST_DATABASE_URL` to use another one).
+- Dev: `npm run dev` (Go server on `SERVER_PORT=8002` from `.env`, plus Vite).
+- Benchmark: `./bench-migrate.sh`, then `../bench/seed.sh go`, then `./bench-start.sh` (serves http://127.0.0.1:8002).
+
+Where the framework had no direct mechanism, the app uses the closest native one:
+
+- `page`: `r.Query` silently drops a malformed optional parameter, so the raw value is checked with `validation.Validate` and returned as a `web.InputError` (422 on `errors.page`), in `support/pages`.
+- Timezone: Laravel for Go has no application timezone setting, so `bootstrap` sets `time.Local = time.UTC`, and post timestamps are formatted in UTC with whole seconds.
+- Whole-second timestamps: the `created_at` / `updated_at` columns are declared with `Precision(0)`, the connection's time precision is set to one second in `Configure`, and new posts truncate their timestamps before the insert.
+- Untrimmed bodies: the global `TrimStrings` and `ConvertEmptyStrings` middleware are removed (the API is the only input-bearing surface).
+- Test database: `RefreshDatabase` normally uses numbered copies (`mt_go_test_1`); `tests/tests.go` sets the configuration explicitly so tests run on `mt_go_test` itself.
+- Follows: inserted with the query builder's `InsertOrIgnore` (`ON CONFLICT DO NOTHING`), since the ORM's models need a single `id` key.

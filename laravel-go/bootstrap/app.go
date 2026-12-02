@@ -1,12 +1,15 @@
 package bootstrap
 
 import (
+	"time"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -29,7 +32,12 @@ func Options() laravel.Options {
 			Channels: routes.Channels,
 			Health:   "/up",
 		},
+		Configure: configure,
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			// Post bodies are stored exactly as sent...
+			m.Remove(middleware.TrimStrings{})
+			m.Remove(middleware.ConvertEmptyStrings{})
+
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
@@ -51,6 +59,15 @@ func Options() laravel.Options {
 
 		Services: laravel.BuildServices(services.New),
 	}
+}
+
+// Laravel for Go has no application timezone setting, so the process clock is UTC...
+func init() {
+	time.Local = time.UTC
+}
+
+func configure(cfg *config.Config, env *config.Env) {
+	cfg.Database.TimePrecision = time.Second
 }
 
 func share(r *web.Request) (inertia.Props, error) {

@@ -11,11 +11,9 @@ func createUsersTable(ctx context.Context) error {
 	err := schema.Create(ctx, "users", func(table *schema.Blueprint) {
 		table.ID()
 		table.String("name")
-		table.String("email").Unique()
-		table.Timestamp("email_verified_at").Nullable()
-		table.String("password")
-		table.RememberToken()
-		table.Timestamps()
+		table.String("username").Unique()
+		table.Timestamp("created_at").Precision(0).Nullable()
+		table.Timestamp("updated_at").Precision(0).Nullable()
 	})
 	if err != nil {
 		return err
