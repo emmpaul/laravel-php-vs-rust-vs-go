@@ -4,11 +4,31 @@ The same small JSON API ("mini Twitter") built three times, then load-tested wit
 
 | Directory | Stack | Port |
 |---|---|---|
-| `laravel-php/` | Laravel 13, PHP 8.5 | 8001 |
-| `laravel-go/` | Laravel for Go | 8002 |
-| `laravel-rust/` | Laravel for Rust | 8003 |
+| `laravel-php/` | Laravel 13.45, PHP 8.6.0, Octane 2.26 on FrankenPHP 1.14.0 | 8001 |
+| `laravel-go/` | Laravel for Go 0.1.0 (`go.laravel.com`), Go 1.27.4 | 8002 |
+| `laravel-rust/` | Laravel for Rust 0.1.4 (`laravel-rust` crate), Rust 1.100.1 | 8003 |
 
 The shared page component lives in `frontend/Feed.tsx`; each app copies it unchanged.
+
+## Versions
+
+Versions installed when the apps were built and benchmarked (2026-12-02).
+
+| Component | Version |
+|---|---|
+| PHP | 8.6.0 (host CLI and the FrankenPHP binary) |
+| Laravel framework | 13.45.0 |
+| Laravel Octane | 2.26.0 |
+| FrankenPHP | 1.14.0 (Caddy 2.11.9) |
+| Go | 1.27.4 |
+| Laravel for Go | 0.1.0 |
+| Rust | 1.100.1, edition 2024 |
+| Laravel for Rust | 0.1.4 |
+| PostgreSQL | 17.12 (Docker) |
+| k6 | 2.4.0 |
+| Node.js | 22.23.3 |
+| Frontend | React 19.3, Inertia 3 (`@inertiajs/react`), Tailwind CSS 4.3 |
+| Machine | Apple M3 Pro, macOS 27.0.1 |
 
 ## Database
 
