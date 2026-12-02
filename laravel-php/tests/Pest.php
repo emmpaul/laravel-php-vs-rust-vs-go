@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /*
@@ -44,7 +45,15 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Move the users and posts id sequences past the highest id, so fixtures can use
+ * explicit ids and a row inserted afterwards gets a predictable one.
+ */
+function resetIdSequences(): void
 {
-    // ..
+    foreach (['users', 'posts'] as $table) {
+        DB::statement(
+            "select setval(pg_get_serial_sequence('{$table}', 'id'), coalesce(max(id), 0) + 1, false) from {$table}"
+        );
+    }
 }
