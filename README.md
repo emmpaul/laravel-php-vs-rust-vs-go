@@ -64,4 +64,53 @@ Filled in by a later phase.
 
 ## Benchmark
 
-Filled in by a later phase.
+Everything lives in `bench/` and needs k6, `curl`, `jq`, `lsof` and `perl` on the host (macOS has the last three). Start the database first (`docker compose up -d`) and stop any app you started by hand: the scripts refuse to start if port 8001, 8002 or 8003 is taken. The scripts drive each app through two executables at its root: `bench-migrate.sh` (run migrations, idempotent) and `bench-start.sh` (build, then `exec` the server in benchmark mode in the foreground). Each script takes the apps to run as arguments (`php`, `go`, `rust`; default all three) and works from any directory.
+
+For every app, in turn and never two at once, both runners do the same clean start: `bench-migrate.sh`, `bench/seed.sh <app>`, `bench-start.sh` in the background in its own process group, then wait for `GET /api/health` to answer 200 (up to 10 minutes, since the first start compiles; the server log tail is printed if it dies or times out). When done they stop the whole server process tree (SIGTERM, SIGKILL after 15 s) and check the port is free.
+
+### 1. Contract: `bench/contract.sh`
+
+```sh
+bench/contract.sh            # or: bench/contract.sh go rust
+```
+
+For each app: clean start, save the bodies of `/api/posts`, `/api/posts?page=7`, `/api/posts/123`, `/api/users/1/timeline` and `/api/users/1/timeline?page=3`, run `bench/contract.js` (one k6 check per **[C]** behavior of the spec, against the freshly seeded data), stop the app. Then it compares the saved bodies across the apps after JSON parsing (key order ignored) and prints the first difference. It exits non-zero if any app fails to start, fails a check, or differs from the others; one failing app does not stop the others. Output: `bench/results/contract/<app>/` (`contract.log`, `server.log`, saved bodies). The contract must pass on all three apps before any load run.
+
+To run the contract alone against an app you started yourself on a freshly seeded database: `BASE_URL=http://127.0.0.1:8002 k6 run bench/contract.js`. It writes, so reseed before running it again.
+
+### 2. Load: `bench/run.sh`
+
+```sh
+bench/run.sh                 # about 7 minutes per app, plus build time
+```
+
+For each app: clean start, a 10 s warm-up (read mix, 20 VUs, discarded), then the scenarios of `bench/load.js` in this order, then stop the app:
+
+| Scenario | Requests |
+|---|---|
+| `health` | `GET /api/health` only |
+| `read` | 50 % `GET /api/posts?page=1..50`, 30 % `GET /api/posts/1..50000`, 20 % `GET /api/users/1..1000/timeline` |
+| `mixed` | 90 % the read mix, 8 % `POST /api/posts` (random author, body `bench post`), 2 % `POST /api/users/{id}/follow` (random target and follower, never equal) |
+
+Each scenario ramps 10 s to 50 VUs and holds 30 s, then 200 VUs, then 500 VUs (2 minutes), with no pause between requests. Success is a 200, 201 or 204; every other status, timeout or connection failure counts as an error. Nothing aborts a run on errors. While a scenario runs, the RSS and CPU time of the server's whole process tree (Octane's FrankenPHP children included) are sampled once per second.
+
+Results land in `bench/results/` (ignored by git):
+
+- `<app>/<scenario>.json`: k6 summary, with per-endpoint latency, request counts and error rates (`http_req_duration{endpoint:…}`, `errors{endpoint:…}`)
+- `<app>/<scenario>.resources.csv`: one row per second (`procs`, `rss_kb`, `cpu_time_s`, `cpu_pct`)
+- `<app>/<scenario>.log`, `<app>/server.log`: k6 and server output
+- `machine.txt`: CPU, cores, RAM, OS, k6 version, date
+
+`QUICK=1 bench/run.sh` shortens every stage to a few seconds at 2 to 6 VUs. It only checks that the tooling works; its numbers mean nothing.
+
+### 3. Report: `bench/report.sh`
+
+```sh
+bench/report.sh
+```
+
+Prints one markdown table per scenario, one row per app: requests/s, p50, p95 and p99 latency of successful requests (ms), error rate, peak RSS of the process tree (MB) and mean CPU (% of one core, so 400 % means four busy cores). A missing app or scenario shows `n/a`. The same text, with the machine description, goes to `bench/results/report.md`.
+
+### Caveat
+
+k6, Postgres and the app under test share one machine, so k6 competes with the app for CPU. The results compare the three apps under equal conditions; they are not absolute capacity figures.
