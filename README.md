@@ -24,15 +24,15 @@ Versions installed when the apps were built and benchmarked (2026-12-02).
 | Laravel for Go | 0.1.0 |
 | Rust | 1.100.1, edition 2024 |
 | Laravel for Rust | 0.1.4 |
-| PostgreSQL | 17.12 (Docker) |
+| PostgreSQL | 19.0 (Docker) |
 | k6 | 2.4.0 |
-| Node.js | 22.23.3 |
+| Node.js | 26.14.0 (pinned in `mise.toml`) |
 | Frontend | React 19.3, Inertia 3 (`@inertiajs/react`), Tailwind CSS 4.3 |
 | Machine | Apple M3 Pro, macOS 27.0.1 |
 
 ## Database
 
-One Postgres 17 container serves all three apps:
+One Postgres 19 container serves all three apps:
 
 ```sh
 docker compose up -d
