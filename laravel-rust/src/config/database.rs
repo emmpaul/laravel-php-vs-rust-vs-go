@@ -5,10 +5,13 @@ use laravel::config::{self, Env};
 fn database(env: &Env) -> Database {
     let mut database = Database::from_env(env);
 
+    // Whole seconds, so `created_at` is truncated before the insert and matches the `timestamp(0)` columns...
     database
         .add_connection(
             "postgres",
-            ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
+            ConnectionConfig::new("postgres://bench:bench@127.0.0.1:54329/mt_rust")
+                .max_connections(20)
+                .time_precision(0),
         )
         .apply_env(env);
 

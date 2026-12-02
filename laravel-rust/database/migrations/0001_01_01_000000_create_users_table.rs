@@ -5,11 +5,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
         .create("users", |table| {
             table.id();
             table.string("name");
-            table.string("email").unique();
-            table.timestamp("email_verified_at").nullable();
-            table.string("password");
-            table.remember_token();
-            table.timestamps();
+            table.string("username").unique();
+            table.timestamp("created_at").nullable().precision(0);
+            table.timestamp("updated_at").nullable().precision(0);
         })
         .await?;
 

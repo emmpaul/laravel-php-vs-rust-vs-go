@@ -32,3 +32,19 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Mini Twitter benchmark notes
+
+This installation implements the mini Twitter API.
+
+- Tests: `cargo test` (real Postgres, database `mt_rust_test`; the framework creates numbered copies such as `mt_rust_test_1`).
+- Dev server: `laravel migrate`, then `npm run dev` (or `cargo run`), with `.env` pointing at `mt_rust`.
+- Benchmark mode: `./bench-migrate.sh`, `../bench/seed.sh rust`, `./bench-start.sh` (port 8003, settings in `bench-env.sh`).
+
+Where the framework had no direct mechanism, the closest native one is used:
+
+- `page` is read by `Query<PageQuery>` as text, then checked by a `#[derive(Validate)]` struct (`regex`, `min_value`, `max_value`). A typed `#[laravel::query]` field would silently fall back to its default on a bad value (or answer 400 when required), while the contract requires a 422 on `page`.
+- The self-follow check is an `invalid!` error in the handler: no built-in rule compares a body field with a route parameter.
+- The follow insert uses the query builder's `insert_or_ignore` (`ON CONFLICT DO NOTHING`) rather than `belongs_to_many::attach`.
+- `TrimStrings` and `ConvertEmptyStringsToNull` are global middleware in Laravel for Rust and cannot be excluded per group, so they are removed globally (the app has no HTML forms).
+- The framework has no application timezone setting; it always works in UTC.

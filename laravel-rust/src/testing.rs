@@ -24,6 +24,7 @@ pub fn configure() -> ApplicationBuilder {
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
+            ("DATABASE_URL", "postgres://bench:bench@127.0.0.1:54329/mt_rust_test"),
         ])
         .refresh_database()
 }
