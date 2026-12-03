@@ -89,3 +89,17 @@ printf '%s\n' "$out"
 printf '%s\n' "$out" > "$RESULTS/report.md"
 echo >&2
 echo "written to $RESULTS/report.md" >&2
+
+# Committed copies for the README: bench/RESULTS.md and the SVG charts in bench/charts/.
+# Only from a full run (machine.txt "stages: full"), so a QUICK smoke test never replaces them.
+if grep -q '^stages: *full' "$RESULTS/machine.txt" 2>/dev/null; then
+  printf '%s\n' "$out" > "$BENCH_DIR/RESULTS.md"
+  echo "written to $BENCH_DIR/RESULTS.md" >&2
+  if command -v python3 >/dev/null 2>&1; then
+    python3 "$BENCH_DIR/charts.py" "$RESULTS" "$BENCH_DIR/charts" || echo "chart generation failed" >&2
+  else
+    echo "python3 not found: charts in $BENCH_DIR/charts not updated" >&2
+  fi
+else
+  echo "not a full run (see stages in $RESULTS/machine.txt): bench/RESULTS.md and bench/charts left unchanged" >&2
+fi

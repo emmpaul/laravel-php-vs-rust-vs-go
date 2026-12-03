@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="362" viewBox="0 0 900 362" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">Throughput: requests per second (higher is better)</title>
+<desc id="desc">health: php 12,200, go 88,032, rust 98,026; read: php 2,965, go 13,893, rust 15,541; mixed: php 2,992, go 11,352, rust 12,090 (requests/s).</desc>
+<rect width="900" height="362" rx="6" fill="#0d1117"/>
+<text x="24" y="40" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="600">Throughput: requests per second (higher is better)</text>
+<text x="24" y="62" font-size="13" fill="#9198a1" text-anchor="start">Whole run including ramps to 50, 200 and 500 virtual users; every run had 0 % errors</text>
+<rect x="24" y="78" width="12" height="12" rx="2" fill="#338ced"/>
+<text x="42" y="88" font-size="13" fill="#e6edf3" text-anchor="start">Laravel PHP (Octane, FrankenPHP)</text>
+<rect x="282.32" y="78" width="12" height="12" rx="2" fill="#00a888"/>
+<text x="300.32" y="88" font-size="13" fill="#e6edf3" text-anchor="start">Laravel for Go</text>
+<rect x="418.96" y="78" width="12" height="12" rx="2" fill="#e76624"/>
+<text x="436.96" y="88" font-size="13" fill="#e6edf3" text-anchor="start">Laravel for Rust</text>
+<line x1="88" y1="108" x2="88" y2="302" stroke="#474f5a" stroke-width="1"/>
+<text x="88" y="318" font-size="11" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="234.96" y1="108" x2="234.96" y2="302" stroke="#262c36" stroke-width="1"/>
+<text x="234.96" y="318" font-size="11" fill="#9198a1" text-anchor="middle">20K</text>
+<line x1="381.92" y1="108" x2="381.92" y2="302" stroke="#262c36" stroke-width="1"/>
+<text x="381.92" y="318" font-size="11" fill="#9198a1" text-anchor="middle">40K</text>
+<line x1="528.88" y1="108" x2="528.88" y2="302" stroke="#262c36" stroke-width="1"/>
+<text x="528.88" y="318" font-size="11" fill="#9198a1" text-anchor="middle">60K</text>
+<line x1="675.84" y1="108" x2="675.84" y2="302" stroke="#262c36" stroke-width="1"/>
+<text x="675.84" y="318" font-size="11" fill="#9198a1" text-anchor="middle">80K</text>
+<line x1="822.8" y1="108" x2="822.8" y2="302" stroke="#262c36" stroke-width="1"/>
+<text x="822.8" y="318" font-size="11" fill="#9198a1" text-anchor="middle">100K</text>
+<text x="455.4" y="338" font-size="12" fill="#9198a1" text-anchor="middle">Requests per second</text>
+<text x="24" y="144" font-size="13" fill="#e6edf3" text-anchor="start">health</text>
+<path d="M88 116H173.64Q177.64 116 177.64 120V126Q177.64 130 173.64 130H88Z" fill="#338ced"/>
+<text x="182.64" y="127.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">12,200</text>
+<path d="M88 132H730.86Q734.86 132 734.86 136V142Q734.86 146 730.86 146H88Z" fill="#00a888"/>
+<text x="739.86" y="143.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">88,032</text>
+<path d="M88 148H804.3Q808.3 148 808.3 152V158Q808.3 162 804.3 162H88Z" fill="#e76624"/>
+<text x="813.3" y="159.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">98,026</text>
+<text x="24" y="210" font-size="13" fill="#e6edf3" text-anchor="start">read</text>
+<path d="M88 182H105.79Q109.79 182 109.79 186V192Q109.79 196 105.79 196H88Z" fill="#338ced"/>
+<text x="114.79" y="193.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">2,965</text>
+<path d="M88 198H186.08Q190.08 198 190.08 202V208Q190.08 212 186.08 212H88Z" fill="#00a888"/>
+<text x="195.08" y="209.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">13,893</text>
+<path d="M88 214H198.2Q202.2 214 202.2 218V224Q202.2 228 198.2 228H88Z" fill="#e76624"/>
+<text x="207.2" y="225.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">15,541</text>
+<text x="24" y="276" font-size="13" fill="#e6edf3" text-anchor="start">mixed</text>
+<path d="M88 248H105.98Q109.98 248 109.98 252V258Q109.98 262 105.98 262H88Z" fill="#338ced"/>
+<text x="114.98" y="259.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">2,992</text>
+<path d="M88 264H167.41Q171.41 264 171.41 268V274Q171.41 278 167.41 278H88Z" fill="#00a888"/>
+<text x="176.41" y="275.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">11,352</text>
+<path d="M88 280H172.84Q176.84 280 176.84 284V290Q176.84 294 172.84 294H88Z" fill="#e76624"/>
+<text x="181.84" y="291.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">12,090</text>
+</svg>

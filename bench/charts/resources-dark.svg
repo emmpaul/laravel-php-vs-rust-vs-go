@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="388" viewBox="0 0 900 388" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">Resource use of the app's process tree (lower is better)</title>
+<desc id="desc">Peak memory: health: php 249.8, go 89.0, rust 44.4; read: php 204.3, go 126.3, rust 109.8; mixed: php 203.8, go 115.3, rust 106.6 (MB). Mean CPU: health: php 985 %, go 443 %, rust 359 %; read: php 778 %, go 493 %, rust 301 %; mixed: php 757 %, go 424 %, rust 258 % (% of one core).</desc>
+<rect width="900" height="388" rx="6" fill="#0d1117"/>
+<text x="24" y="40" font-size="17" fill="#e6edf3" text-anchor="start" font-weight="600">Resource use of the app's process tree (lower is better)</text>
+<text x="24" y="62" font-size="13" fill="#9198a1" text-anchor="start">Peak resident memory and mean CPU while each scenario ran; 100 % CPU = one core busy</text>
+<rect x="24" y="78" width="12" height="12" rx="2" fill="#338ced"/>
+<text x="42" y="88" font-size="13" fill="#e6edf3" text-anchor="start">Laravel PHP (Octane, FrankenPHP)</text>
+<rect x="282.32" y="78" width="12" height="12" rx="2" fill="#00a888"/>
+<text x="300.32" y="88" font-size="13" fill="#e6edf3" text-anchor="start">Laravel for Go</text>
+<rect x="418.96" y="78" width="12" height="12" rx="2" fill="#e76624"/>
+<text x="436.96" y="88" font-size="13" fill="#e6edf3" text-anchor="start">Laravel for Rust</text>
+<text x="24" y="121" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">Peak memory</text>
+<line x1="88" y1="134" x2="88" y2="328" stroke="#474f5a" stroke-width="1"/>
+<text x="88" y="344" font-size="11" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="147.2" y1="134" x2="147.2" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="147.2" y="344" font-size="11" fill="#9198a1" text-anchor="middle">50</text>
+<line x1="206.4" y1="134" x2="206.4" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="206.4" y="344" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<line x1="265.6" y1="134" x2="265.6" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="265.6" y="344" font-size="11" fill="#9198a1" text-anchor="middle">150</text>
+<line x1="324.8" y1="134" x2="324.8" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="324.8" y="344" font-size="11" fill="#9198a1" text-anchor="middle">200</text>
+<line x1="384" y1="134" x2="384" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="384" y="344" font-size="11" fill="#9198a1" text-anchor="middle">250</text>
+<text x="236" y="364" font-size="12" fill="#9198a1" text-anchor="middle">Peak memory (MB)</text>
+<text x="24" y="170" font-size="13" fill="#e6edf3" text-anchor="start">health</text>
+<path d="M88 142H379.81Q383.81 142 383.81 146V152Q383.81 156 379.81 156H88Z" fill="#338ced"/>
+<text x="388.81" y="153.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">249.8</text>
+<path d="M88 158H189.41Q193.41 158 193.41 162V168Q193.41 172 189.41 172H88Z" fill="#00a888"/>
+<text x="198.41" y="169.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">89.0</text>
+<path d="M88 174H136.6Q140.6 174 140.6 178V184Q140.6 188 136.6 188H88Z" fill="#e76624"/>
+<text x="145.6" y="185.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">44.4</text>
+<text x="24" y="236" font-size="13" fill="#e6edf3" text-anchor="start">read</text>
+<path d="M88 208H325.87Q329.87 208 329.87 212V218Q329.87 222 325.87 222H88Z" fill="#338ced"/>
+<text x="334.87" y="219.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">204.3</text>
+<path d="M88 224H233.5Q237.5 224 237.5 228V234Q237.5 238 233.5 238H88Z" fill="#00a888"/>
+<text x="242.5" y="235.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">126.3</text>
+<path d="M88 240H214.02Q218.02 240 218.02 244V250Q218.02 254 214.02 254H88Z" fill="#e76624"/>
+<text x="223.02" y="251.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">109.8</text>
+<text x="24" y="302" font-size="13" fill="#e6edf3" text-anchor="start">mixed</text>
+<path d="M88 274H325.33Q329.33 274 329.33 278V284Q329.33 288 325.33 288H88Z" fill="#338ced"/>
+<text x="334.33" y="285.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">203.8</text>
+<path d="M88 290H220.57Q224.57 290 224.57 294V300Q224.57 304 220.57 304H88Z" fill="#00a888"/>
+<text x="229.57" y="301.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">115.3</text>
+<path d="M88 306H210.26Q214.26 306 214.26 310V316Q214.26 320 210.26 320H88Z" fill="#e76624"/>
+<text x="219.26" y="317.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">106.6</text>
+<text x="470" y="121" font-size="14" fill="#e6edf3" text-anchor="start" font-weight="600">Mean CPU</text>
+<line x1="534" y1="134" x2="534" y2="328" stroke="#474f5a" stroke-width="1"/>
+<text x="534" y="344" font-size="11" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="593.2" y1="134" x2="593.2" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="593.2" y="344" font-size="11" fill="#9198a1" text-anchor="middle">200</text>
+<line x1="652.4" y1="134" x2="652.4" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="652.4" y="344" font-size="11" fill="#9198a1" text-anchor="middle">400</text>
+<line x1="711.6" y1="134" x2="711.6" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="711.6" y="344" font-size="11" fill="#9198a1" text-anchor="middle">600</text>
+<line x1="770.8" y1="134" x2="770.8" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="770.8" y="344" font-size="11" fill="#9198a1" text-anchor="middle">800</text>
+<line x1="830" y1="134" x2="830" y2="328" stroke="#262c36" stroke-width="1"/>
+<text x="830" y="344" font-size="11" fill="#9198a1" text-anchor="middle">1000</text>
+<text x="682" y="364" font-size="12" fill="#9198a1" text-anchor="middle">Mean CPU (% of one core)</text>
+<text x="470" y="170" font-size="13" fill="#e6edf3" text-anchor="start">health</text>
+<path d="M534 142H821.46Q825.46 142 825.46 146V152Q825.46 156 821.46 156H534Z" fill="#338ced"/>
+<text x="830.46" y="153.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">985 %</text>
+<path d="M534 158H661.19Q665.19 158 665.19 162V168Q665.19 172 661.19 172H534Z" fill="#00a888"/>
+<text x="670.19" y="169.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">443 %</text>
+<path d="M534 174H636.19Q640.19 174 640.19 178V184Q640.19 188 636.19 188H534Z" fill="#e76624"/>
+<text x="645.19" y="185.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">359 %</text>
+<text x="470" y="236" font-size="13" fill="#e6edf3" text-anchor="start">read</text>
+<path d="M534 208H760.16Q764.16 208 764.16 212V218Q764.16 222 760.16 222H534Z" fill="#338ced"/>
+<text x="769.16" y="219.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">778 %</text>
+<path d="M534 224H675.88Q679.88 224 679.88 228V234Q679.88 238 675.88 238H534Z" fill="#00a888"/>
+<text x="684.88" y="235.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">493 %</text>
+<path d="M534 240H619.14Q623.14 240 623.14 244V250Q623.14 254 619.14 254H534Z" fill="#e76624"/>
+<text x="628.14" y="251.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">301 %</text>
+<text x="470" y="302" font-size="13" fill="#e6edf3" text-anchor="start">mixed</text>
+<path d="M534 274H753.97Q757.97 274 757.97 278V284Q757.97 288 753.97 288H534Z" fill="#338ced"/>
+<text x="762.97" y="285.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">757 %</text>
+<path d="M534 290H655.6Q659.6 290 659.6 294V300Q659.6 304 655.6 304H534Z" fill="#00a888"/>
+<text x="664.6" y="301.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">424 %</text>
+<path d="M534 306H606.35Q610.35 306 610.35 310V316Q610.35 320 606.35 320H534Z" fill="#e76624"/>
+<text x="615.35" y="317.5" font-size="12" fill="#e6edf3" text-anchor="start" stroke="#0d1117" stroke-width="3" stroke-linejoin="round" paint-order="stroke">258 %</text>
+</svg>
