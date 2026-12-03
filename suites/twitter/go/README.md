@@ -39,7 +39,7 @@ This installation implements the mini Twitter API.
 
 - Tests: `go test ./...` (against the `mt_go_test` database; set `TEST_DATABASE_URL` to use another one).
 - Dev: `npm run dev` (Go server on `SERVER_PORT=8002` from `.env`, plus Vite).
-- Benchmark: `./bench-migrate.sh`, then `../bench/seed.sh go`, then `./bench-start.sh` (serves http://127.0.0.1:8002).
+- Benchmark: `./bench-migrate.sh`, then `../../../bench/seed.sh twitter go`, then `./bench-start.sh` (serves http://127.0.0.1:8002).
 
 Where the framework had no direct mechanism, the app uses the closest native one:
 

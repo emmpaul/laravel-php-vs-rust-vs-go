@@ -1,16 +1,20 @@
 #!/usr/bin/env bash
-# Shared helpers for bench/contract.sh and bench/run.sh. Source it; do not run it.
+# Shared helpers for the bench/ scripts. Source it; do not run it.
 # Works with the macOS system bash 3.2 and BSD userland (ps, lsof).
 #
+# The harness knows no suite: each script takes a suite name, and load_suite sources
+# suites/<suite>/suite.sh, which declares everything suite-specific (README: "What a suite provides").
+#
 # Overrides (mainly to test the scripts with a stand-in server):
-#   BENCH_DIR_PHP / BENCH_DIR_GO / BENCH_DIR_RUST     app directory (default <root>/laravel-<app>)
+#   BENCH_DIR_PHP / BENCH_DIR_GO / BENCH_DIR_RUST     app directory (default suites/<suite>/<app>)
 #   BENCH_PORT_PHP / BENCH_PORT_GO / BENCH_PORT_RUST  port (default 8001 / 8002 / 8003)
-#   BENCH_SEED_CMD        command run as "<cmd> <app>" to reseed (default bench/seed.sh)
+#   BENCH_SEED_CMD        command run as "<cmd> <app>" to reseed (default bench/seed.sh <suite> <app>)
 #   BENCH_HEALTH_TIMEOUT  seconds to wait for /api/health after start (default 600)
 #   BENCH_STOP_TIMEOUT    seconds between SIGTERM and SIGKILL when stopping (default 15)
 
 BENCH_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BENCH_DIR="$BENCH_ROOT/bench"
+SUITES_DIR="$BENCH_ROOT/suites"
 # shellcheck disable=SC2034  # used by the scripts that source this file
 ALL_APPS="php go rust"
 
@@ -19,10 +23,69 @@ err() { printf '[%s] ERROR: %s\n' "$(date '+%H:%M:%S')" "$*" >&2; }
 
 upper() { printf '%s' "$1" | tr '[:lower:]' '[:upper:]'; }
 
+# ---------------------------------------------------------------------------------------------
+# Suites
+# ---------------------------------------------------------------------------------------------
+
+# Names of the directories of suites/ that hold a suite.sh, space separated.
+list_suites() {
+  local f out=""
+  for f in "$SUITES_DIR"/*/suite.sh; do
+    [ -f "$f" ] && out="$out $(basename "$(dirname "$f")")"
+  done
+  printf '%s' "${out# }"
+}
+
+# load_suite <usage> <name>: source suites/<name>/suite.sh and set SUITE and SUITE_DIR.
+# A missing or unknown name prints the usage line and the suites found, and returns 2.
+load_suite() {
+  local usage="$1" name="${2:-}" name_ok
+  if [ -z "$name" ]; then
+    printf 'usage: %s\nsuites under suites/: %s\n' "$usage" "$(list_suites)" >&2
+    return 2
+  fi
+  case "$name" in
+    *[!A-Za-z0-9_-]*) name_ok=0 ;;
+    *) name_ok=1 ;;
+  esac
+  if [ "$name_ok" -ne 1 ] || [ ! -f "$SUITES_DIR/$name/suite.sh" ]; then
+    printf "unknown suite '%s'\nusage: %s\nsuites under suites/: %s\n" "$name" "$usage" "$(list_suites)" >&2
+    return 2
+  fi
+  SUITE="$name"
+  SUITE_DIR="$SUITES_DIR/$name"
+  # shellcheck source=/dev/null  # the suite's file, chosen at run time
+  . "$SUITE_DIR/suite.sh"
+}
+
+# suite_require VAR... : fail (return 2) if suite.sh left any of these variables empty.
+suite_require() {
+  local v bad=0
+  for v in "$@"; do
+    if [ -z "${!v:-}" ]; then
+      err "suites/$SUITE/suite.sh does not set $v"
+      bad=2
+    fi
+  done
+  return $bad
+}
+
+# suite_files FILE... : fail (return 2) if any of these files is missing from suites/<suite>/.
+suite_files() {
+  local f bad=0
+  for f in "$@"; do
+    if [ ! -f "$SUITE_DIR/$f" ]; then
+      err "suites/$SUITE/$f is missing"
+      bad=2
+    fi
+  done
+  return $bad
+}
+
 app_dir() {
   local var
   var="BENCH_DIR_$(upper "$1")"
-  printf '%s' "${!var:-$BENCH_ROOT/laravel-$1}"
+  printf '%s' "${!var:-$SUITE_DIR/$1}"
 }
 
 app_port() {
@@ -103,6 +166,16 @@ APP_PID=""
 APP_PGID=""
 APP_KNOWN_PIDS=""
 
+# seed_app <app>: reload the suite's seed into the app's database (or run BENCH_SEED_CMD <app>).
+seed_app() {
+  if [ -n "${BENCH_SEED_CMD:-}" ]; then
+    # shellcheck disable=SC2086  # the override is a command line, meant to be split
+    $BENCH_SEED_CMD "$1"
+  else
+    "$BENCH_DIR/seed.sh" "$SUITE" "$1"
+  fi
+}
+
 # start_app <app> <logfile>: migrate, reseed, start bench-start.sh in its own process group,
 # wait for /api/health = 200. Returns non-zero (app stopped) on any failure.
 start_app() {
@@ -129,7 +202,7 @@ start_app() {
     return 1
   fi
   log "$app: seeding"
-  if ! ${BENCH_SEED_CMD:-$BENCH_DIR/seed.sh} "$app" >> "$logfile" 2>&1; then
+  if ! seed_app "$app" >> "$logfile" 2>&1; then
     err "$app: seeding failed; last lines of $logfile:"
     tail -n 30 "$logfile" >&2
     return 1

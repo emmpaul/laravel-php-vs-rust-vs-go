@@ -1,22 +1,28 @@
 #!/usr/bin/env bash
-# Benchmark run: bench/run.sh [php] [go] [rust]   (default: all three)
+# Benchmark run: bench/run.sh <suite> [php] [go] [rust]   (apps default to all three)
 #
-# For each app in turn (never two at once): migrate, reseed, start it with bench-start.sh,
-# wait for /api/health, warm up (read mix, 20 VUs, 10 s, discarded), then run the k6 scenarios
-# health, read, mixed in that order while sampling the server process tree's RSS and CPU once
-# per second, then stop the app.
+# For each app of suites/<suite>/ in turn (never two at once): migrate, reseed, start it with
+# bench-start.sh, wait for /api/health, warm up (the suite's load.js with WARMUP=1, discarded),
+# then run load.js once per scenario of the suite's SCENARIOS, in that order, while sampling the
+# server process tree's RSS and CPU once per second, then stop the app.
 #
-# Writes bench/results/<app>/<scenario>.json          k6 summary (handleSummary data)
-#        bench/results/<app>/<scenario>.resources.csv one sample per second
-#        bench/results/<app>/<scenario>.log           k6 console output
-#        bench/results/<app>/server.log               migrate, seed and server output
-#        bench/results/machine.txt                    machine description
+# Writes bench/results/<suite>/<app>/<scenario>.json          k6 summary (handleSummary data)
+#        bench/results/<suite>/<app>/<scenario>.resources.csv one sample per second
+#        bench/results/<suite>/<app>/<scenario>.log           k6 console output
+#        bench/results/<suite>/<app>/server.log               migrate, seed and server output
+#        bench/results/<suite>/machine.txt                    machine description
+# BENCH_RESULTS_DIR replaces bench/results/<suite>.
 # An app's previous results are deleted when its run starts.
-# QUICK=1 bench/run.sh shortens every k6 stage (smoke test of the tooling, not a benchmark).
+# QUICK=1 bench/run.sh <suite> shortens every k6 stage (smoke test of the tooling, not a benchmark).
 set -uo pipefail
 
 # shellcheck source=bench/lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+
+load_suite "bench/run.sh <suite> [php] [go] [rust]" "${1:-}" || exit 2
+shift
+suite_require SCENARIOS LOAD_STAGES WARMUP_DESC || exit 2
+suite_files load.js || exit 2
 
 apps="${*:-$ALL_APPS}"
 for a in $apps; do
@@ -24,8 +30,7 @@ for a in $apps; do
 done
 require_tools k6 curl lsof perl || exit 2
 
-RESULTS="${BENCH_RESULTS_DIR:-$BENCH_DIR/results}"
-SCENARIOS="health read mixed"
+RESULTS="${BENCH_RESULTS_DIR:-$BENCH_DIR/results/$SUITE}"
 
 trap 'cleanup_all' EXIT
 trap 'echo; err "interrupted"; cleanup_all; exit 130' INT TERM
@@ -60,7 +65,7 @@ write_machine_info() {
     fi
     echo "k6:          $(k6 version 2>/dev/null | head -n 1)"
     echo "apps:        $apps"
-    echo "stages:      $([ "${QUICK:-}" = "1" ] && echo 'QUICK (smoke test, not a benchmark)' || echo 'full (10 s ramp + 30 s hold at 50, 200, 500 VUs)')"
+    echo "stages:      $([ "${QUICK:-}" = "1" ] && echo 'QUICK (smoke test, not a benchmark)' || echo "full ($LOAD_STAGES)")"
     echo "note:        k6, Postgres and the app share this machine; compare the apps with each other, not as absolute capacity."
   } > "$f"
   log "machine info written to $f"
@@ -85,8 +90,8 @@ for app in $apps; do
     continue
   fi
 
-  log "$app: warm-up (read mix, 20 VUs, 10 s, discarded)"
-  if ! WARMUP=1 BASE_URL="$url" run_k6 "$dir/warmup.log" --quiet --no-color "$BENCH_DIR/load.js"; then
+  log "$app: warm-up ($WARMUP_DESC, discarded)"
+  if ! WARMUP=1 BASE_URL="$url" run_k6 "$dir/warmup.log" --quiet --no-color "$SUITE_DIR/load.js"; then
     err "$app: warm-up k6 run failed (see $dir/warmup.log)"
     failed=1
   fi
@@ -95,7 +100,7 @@ for app in $apps; do
     log "$app: scenario $s"
     start_sampler "$APP_PID" "$dir/$s.resources.csv"
     SCENARIO="$s" WARMUP="" BASE_URL="$url" SUMMARY_JSON="$dir/$s.json" \
-      run_k6 "$dir/$s.log" --quiet --no-color "$BENCH_DIR/load.js"
+      run_k6 "$dir/$s.log" --quiet --no-color "$SUITE_DIR/load.js"
     rc=$?
     stop_sampler
     grep -vE '^[[:space:]]*$' "$dir/$s.log" | sed 's/^/    /'
@@ -123,5 +128,5 @@ if [ -n "$summary" ]; then
   echo "Problems:"
   printf '%s' "$summary"
 fi
-log "results in $RESULTS; build the tables with bench/report.sh"
+log "results in $RESULTS; build the tables with bench/report.sh $SUITE"
 exit $failed

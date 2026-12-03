@@ -1,5 +1,5 @@
 -- Deterministic benchmark seed, shared by the three apps.
--- Load after the app's migrations: bench/seed.sh <php|go|rust>
+-- Load after the app's migrations: bench/seed.sh twitter <php|go|rust>
 -- Re-runnable: truncates first, then resets the id sequences.
 
 BEGIN;

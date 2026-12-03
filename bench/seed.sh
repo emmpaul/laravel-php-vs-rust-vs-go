@@ -1,17 +1,25 @@
 #!/usr/bin/env bash
-# Load bench/seed.sql into mt_<app>. Usage: bench/seed.sh <php|go|rust>
+# Load suites/<suite>/seed.sql into the database <DB_PREFIX>_<app> declared by the suite.
+# Usage: bench/seed.sh <suite> <php|go|rust>
 set -euo pipefail
 
-app="${1:-}"
+# shellcheck source=bench/lib.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+
+load_suite "bench/seed.sh <suite> <php|go|rust>" "${1:-}" || exit 2
+suite_require DB_PREFIX || exit 2
+suite_files seed.sql || exit 2
+
+app="${2:-}"
 case "$app" in
   php|go|rust) ;;
-  *) echo "usage: $0 <php|go|rust>" >&2; exit 2 ;;
+  *) echo "usage: bench/seed.sh <suite> <php|go|rust>" >&2; exit 2 ;;
 esac
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$root"
+db="${DB_PREFIX}_${app}"
+cd "$BENCH_ROOT"
 
 docker compose exec -T postgres \
-  psql -U bench -d "mt_${app}" -v ON_ERROR_STOP=1 -q -o /dev/null -f - < "$root/bench/seed.sql"
+  psql -U bench -d "$db" -v ON_ERROR_STOP=1 -q -o /dev/null -f - < "$SUITE_DIR/seed.sql"
 
-echo "Seeded mt_${app}"
+echo "Seeded $db"

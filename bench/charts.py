@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
-"""Bar charts of the benchmark results: python3 bench/charts.py [results_dir] [out_dir]
+"""Bar charts of a suite's benchmark results. Run by bench/report.sh <suite>:
+
+  python3 bench/charts.py RESULTS_DIR OUT_DIR --scenarios S [S ...] --latency-scenarios S [S ...]
+                          --throughput-subtitle TEXT
 
 Reads the k6 summaries (<app>/<scenario>.json) and resource samples (<app>/<scenario>.resources.csv)
-under results_dir (default bench/results) and writes, to out_dir (default bench/charts), one light
+under RESULTS_DIR (bench/results/<suite>) and writes, to OUT_DIR (suites/<suite>/charts), one light
 and one dark SVG per chart:
 
-  throughput-{light,dark}.svg  requests/s per scenario
-  latency-{light,dark}.svg     p50/p95/p99 of the read and mixed scenarios
-  resources-{light,dark}.svg   peak memory and mean CPU per scenario
+  throughput-{light,dark}.svg  requests/s per scenario of --scenarios
+  latency-{light,dark}.svg     p50/p95/p99, one panel per scenario of --latency-scenarios
+  resources-{light,dark}.svg   peak memory and mean CPU per scenario of --scenarios
 
+The throughput subtitle is the suite's text followed by what the data says about errors.
 The numbers use the same definitions as bench/report.sh. Standard library only; the output depends
-on the input files alone (no timestamps), so the same results give byte-identical SVGs.
+on the input files and arguments alone (no timestamps), so the same results give byte-identical SVGs.
 """
+import argparse
 import csv
 import json
 import math
@@ -24,7 +29,6 @@ APPS = [
     ("go", "Laravel for Go"),
     ("rust", "Laravel for Rust"),
 ]
-SCENARIOS = ["health", "read", "mixed"]
 
 # One fixed color per app in every chart. Blue, aqua and orange: validated as a set for
 # color-vision deficiencies (all pairs), stepped separately for the light and dark surfaces.
@@ -62,18 +66,23 @@ VALUE_FS = 12
 # --------------------------------------------------------------------------------------------
 
 def k6_values(path):
-    """-> dict(rps, p50, p95, p99) or None."""
+    """-> dict(rps, p50, p95, p99, errors) or None."""
     try:
         with open(path, encoding="utf-8") as f:
             m = json.load(f)["metrics"]
     except (OSError, ValueError, KeyError):
         return None
     d = (m.get("http_req_duration{expected_response:true}") or m.get("http_req_duration") or {}).get("values", {})
+    # Same as bench/report.sh: load.js's `errors` rate, else http_req_failed.
+    errors = m.get("errors", {}).get("values", {}).get("rate")
+    if errors is None:
+        errors = m.get("http_req_failed", {}).get("values", {}).get("rate")
     return {
         "rps": m.get("http_reqs", {}).get("values", {}).get("rate"),
         "p50": d.get("med"),
         "p95": d.get("p(95)"),
         "p99": d.get("p(99)"),
+        "errors": errors,
     }
 
 
@@ -91,10 +100,10 @@ def resource_values(path):
     return {"rss_mb": peak / 1024, "cpu": (sum(cpu) / len(cpu)) if cpu else None}
 
 
-def load(results):
+def load(results, scenarios):
     data = {}
     for app, _ in APPS:
-        for s in SCENARIOS:
+        for s in scenarios:
             v = k6_values(os.path.join(results, app, s + ".json")) or {}
             v.update(resource_values(os.path.join(results, app, s + ".resources.csv")) or {})
             data[(app, s)] = v
@@ -262,26 +271,39 @@ def describe(data, key, fmt, scenarios, unit):
     return "; ".join(out) + " (" + unit + ")."
 
 
-def chart_throughput(data, theme):
+def errors_note(data, scenarios):
+    """What the error rates of every app and scenario say, for the throughput subtitle."""
+    rates = [(data[(a, s)].get("errors"), a, s) for a, _ in APPS for s in scenarios]
+    known = [r for r in rates if r[0] is not None]
+    if known and len(known) == len(rates) and all(r == 0 for r, _, _ in known):
+        return "every run had 0 % errors"
+    if known and max(known)[0] > 0:
+        r, a, s = max(known)
+        return "highest error rate %.2f %% (%s, %s)" % (r * 100, a, s)
+    return None
+
+
+def chart_throughput(data, theme, scenarios, subtitle):
     svg = Svg(theme)
     title = "Throughput: requests per second (higher is better)"
-    top = header(svg, title, "Whole run including ramps to 50, 200 and 500 virtual users; every run had 0 % errors")
-    groups = [(s, s, {a: data[(a, s)].get("rps") for a, _ in APPS}) for s in SCENARIOS]
+    note = errors_note(data, scenarios)
+    top = header(svg, title, subtitle + ("; " + note if note else ""))
+    groups = [(s, s, {a: data[(a, s)].get("rps") for a, _ in APPS}) for s in scenarios]
     vmax = vmax_of(v for _, _, vals in groups for v in vals.values())
     bottom = panel(svg, PAD, top, WIDTH - 2 * PAD, None, groups, "rps", vmax, fmt_int,
                    "Requests per second", True)
-    return document(svg, int(bottom + PAD - 8), title, describe(data, "rps", fmt_int, SCENARIOS, "requests/s"))
+    return document(svg, int(bottom + PAD - 8), title, describe(data, "rps", fmt_int, scenarios, "requests/s"))
 
 
-def chart_latency(data, theme):
+def chart_latency(data, theme, scen):
     svg = Svg(theme)
     title = "Latency of successful requests, p50 / p95 / p99 (lower is better)"
-    top = header(svg, title, "Milliseconds over the whole run including ramps; same scale in both panels")
-    scen = ["read", "mixed"]
+    scale = {1: "", 2: "; same scale in both panels"}.get(len(scen), "; same scale in all panels")
+    top = header(svg, title, "Milliseconds over the whole run including ramps" + scale)
     pct = [("p50", "p50"), ("p95", "p95"), ("p99", "p99")]
     vmax = vmax_of(data[(a, s)].get(k) for a, _ in APPS for s in scen for _, k in pct)
     gap = 40
-    pw = (WIDTH - 2 * PAD - gap) / 2
+    pw = (WIDTH - 2 * PAD - gap * (len(scen) - 1)) / len(scen)
     bottoms = []
     for i, s in enumerate(scen):
         groups = [(lbl, k, {a: data[(a, s)].get(k) for a, _ in APPS}) for lbl, k in pct]
@@ -291,7 +313,7 @@ def chart_latency(data, theme):
     return document(svg, int(max(bottoms) + PAD - 8), title, desc)
 
 
-def chart_resources(data, theme):
+def chart_resources(data, theme, scenarios):
     svg = Svg(theme)
     title = "Resource use of the app's process tree (lower is better)"
     top = header(svg, title, "Peak resident memory and mean CPU while each scenario ran; 100 % CPU = one core busy")
@@ -303,25 +325,38 @@ def chart_resources(data, theme):
     ]
     bottoms = []
     for i, (ptitle, key, fmt, axis) in enumerate(specs):
-        groups = [(s, s, {a: data[(a, s)].get(key) for a, _ in APPS}) for s in SCENARIOS]
+        groups = [(s, s, {a: data[(a, s)].get(key) for a, _ in APPS}) for s in scenarios]
         vmax = vmax_of(v for _, _, vals in groups for v in vals.values())
         bottoms.append(panel(svg, PAD + i * (pw + gap), top, pw, ptitle, groups, key, vmax, fmt, axis, False))
-    desc = "Peak memory: " + describe(data, "rss_mb", fmt_1, SCENARIOS, "MB") + \
-        " Mean CPU: " + describe(data, "cpu", fmt_pct, SCENARIOS, "% of one core")
+    desc = "Peak memory: " + describe(data, "rss_mb", fmt_1, scenarios, "MB") + \
+        " Mean CPU: " + describe(data, "cpu", fmt_pct, scenarios, "% of one core")
     return document(svg, int(max(bottoms) + PAD - 8), title, desc)
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Bar charts of a suite's benchmark results.")
+    parser.add_argument("results", help="results directory of the suite (bench/results/<suite>)")
+    parser.add_argument("out", help="output directory (suites/<suite>/charts)")
+    parser.add_argument("--scenarios", nargs="+", required=True,
+                        help="scenarios of the throughput and resources charts, in order")
+    parser.add_argument("--latency-scenarios", nargs="+", required=True,
+                        help="scenarios of the latency chart, one panel each")
+    parser.add_argument("--throughput-subtitle", required=True,
+                        help="subtitle of the throughput chart, before the note on errors")
+    args = parser.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
-    results = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "results")
-    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(here, "charts")
-    data = load(results)
-    os.makedirs(out, exist_ok=True)
-    for name, fn in (("throughput", chart_throughput), ("latency", chart_latency), ("resources", chart_resources)):
+    data = load(args.results, sorted(set(args.scenarios) | set(args.latency_scenarios)))
+    os.makedirs(args.out, exist_ok=True)
+    charts = (
+        ("throughput", lambda theme: chart_throughput(data, theme, args.scenarios, args.throughput_subtitle)),
+        ("latency", lambda theme: chart_latency(data, theme, args.latency_scenarios)),
+        ("resources", lambda theme: chart_resources(data, theme, args.scenarios)),
+    )
+    for name, fn in charts:
         for theme in ("light", "dark"):
-            path = os.path.join(out, "%s-%s.svg" % (name, theme))
+            path = os.path.join(args.out, "%s-%s.svg" % (name, theme))
             with open(path, "w", encoding="utf-8", newline="\n") as fh:
-                fh.write(fn(data, theme))
+                fh.write(fn(theme))
             print("wrote " + os.path.relpath(path, os.path.dirname(here)), file=sys.stderr)
 
 

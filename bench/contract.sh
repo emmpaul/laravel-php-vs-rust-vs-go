@@ -1,17 +1,23 @@
 #!/usr/bin/env bash
-# Contract run: bench/contract.sh [php] [go] [rust]   (default: all three)
+# Contract run: bench/contract.sh <suite> [php] [go] [rust]   (apps default to all three)
 #
-# For each app in turn: migrate, reseed, start it with bench-start.sh, wait for /api/health,
-# save the bodies of five fixed read URLs, run bench/contract.js, stop the app.
+# For each app of suites/<suite>/ in turn: migrate, reseed, start it with bench-start.sh, wait for
+# /api/health, save the bodies of the suite's CONTRACT_URLS, run the suite's contract.js, stop the app.
 # Then, for each URL, compare the saved bodies across the apps that ran (deep equality after JSON
 # parsing, key order ignored) and print the first difference.
 # Exits non-zero if any app failed to start, failed a contract check, or differs from the others;
 # a failing app does not stop the remaining ones.
-# Output: bench/results/contract/<app>/{server.log,contract.log,<url>.json}
+# Output: bench/results/<suite>/contract/<app>/{server.log,contract.log,<url name>.json}
+#         (BENCH_CONTRACT_DIR replaces bench/results/<suite>/contract)
 set -uo pipefail
 
 # shellcheck source=bench/lib.sh
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
+
+load_suite "bench/contract.sh <suite> [php] [go] [rust]" "${1:-}" || exit 2
+shift
+suite_require CONTRACT_URLS || exit 2
+suite_files contract.js || exit 2
 
 apps="${*:-$ALL_APPS}"
 for a in $apps; do
@@ -19,15 +25,11 @@ for a in $apps; do
 done
 require_tools k6 curl jq lsof perl diff || exit 2
 
-OUT="${BENCH_CONTRACT_DIR:-$BENCH_DIR/results/contract}"
+OUT="${BENCH_CONTRACT_DIR:-$BENCH_DIR/results/$SUITE/contract}"
 mkdir -p "$OUT"
 
-# name|path pairs; name is the file name of the saved body
-URLS="posts|/api/posts
-posts_page7|/api/posts?page=7
-posts_123|/api/posts/123
-users_1_timeline|/api/users/1/timeline
-users_1_timeline_page3|/api/users/1/timeline?page=3"
+# name|path pairs from the suite; name is the file name of the saved body
+URLS="$CONTRACT_URLS"
 
 trap 'cleanup_all' EXIT
 trap 'echo; err "interrupted"; cleanup_all; exit 130' INT TERM
@@ -68,7 +70,7 @@ EOF
   ran="$ran $app"
 
   log "$app: running contract.js"
-  BASE_URL="$url" run_k6 "$dir/contract.log" --quiet --no-color --log-format raw "$BENCH_DIR/contract.js"
+  BASE_URL="$url" run_k6 "$dir/contract.log" --quiet --no-color --log-format raw "$SUITE_DIR/contract.js"
   rc=$?
   # Show the failures (and the pass/fail line) without the full k6 summary.
   awk '/^FAIL / { show = 1 } /^[^ ]/ && !/^FAIL / { show = 0 } /^$/ { show = 0 }

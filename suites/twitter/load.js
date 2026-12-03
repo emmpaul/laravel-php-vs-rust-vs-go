@@ -1,6 +1,6 @@
 // Load test for the mini-twitter API. One script, scenario chosen by env var.
 //
-//   BASE_URL=http://127.0.0.1:8001 SCENARIO=read SUMMARY_JSON=out.json k6 run bench/load.js
+//   BASE_URL=http://127.0.0.1:8001 SCENARIO=read SUMMARY_JSON=out.json k6 run suites/twitter/load.js
 //
 // Env:
 //   BASE_URL      required, e.g. http://127.0.0.1:8001

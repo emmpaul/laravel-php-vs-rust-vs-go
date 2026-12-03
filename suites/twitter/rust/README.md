@@ -39,7 +39,7 @@ This installation implements the mini Twitter API.
 
 - Tests: `cargo test` (real Postgres, database `mt_rust_test`; the framework creates numbered copies such as `mt_rust_test_1`).
 - Dev server: `laravel migrate`, then `npm run dev` (or `cargo run`), with `.env` pointing at `mt_rust`.
-- Benchmark mode: `./bench-migrate.sh`, `../bench/seed.sh rust`, `./bench-start.sh` (port 8003, settings in `bench-env.sh`).
+- Benchmark mode: `./bench-migrate.sh`, `../../../bench/seed.sh twitter rust`, `./bench-start.sh` (port 8003, settings in `bench-env.sh`).
 
 Where the framework had no direct mechanism, the closest native one is used:
 

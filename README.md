@@ -1,39 +1,74 @@
-# Mini Twitter: Laravel PHP vs Laravel for Go vs Laravel for Rust
+# Laravel PHP vs Laravel for Go vs Laravel for Rust
 
-The same small JSON API ("mini Twitter") built three times, then load-tested with k6 to compare throughput, latency, error rate and resource use.
+This repository compares three stacks by building the same application once in each and load-testing the three builds with k6, for throughput, latency, error rate and resource use. Each application and its test material form a suite, under `suites/<suite>/`. `bench/` holds the harness that migrates, seeds, starts, checks and loads any suite's apps; it contains nothing specific to a suite.
+
+| Suite | Directory | What it is |
+|---|---|---|
+| Mini Twitter | `suites/twitter/` | A small JSON API (posts, timelines, follows) and a feed page |
+
+The three stacks, the same in every suite:
+
+| App | Stack | Port |
+|---|---|---|
+| `php` | Laravel 13.45, PHP 8.6.0, Octane 2.26 on FrankenPHP 1.14.0 | 8001 |
+| `go` | Laravel for Go 0.1.0 (`go.laravel.com`), Go 1.27.4 | 8002 |
+| `rust` | Laravel for Rust 0.1.4 (`laravel-rust` crate), Rust 1.100.1 | 8003 |
+
+Only one app runs at a time, so every suite uses the same three ports.
+
+## Layout
+
+```
+bench/                 harness: lib.sh contract.sh run.sh seed.sh report.sh charts.py
+bench/results/         raw results, one directory per suite (ignored by git)
+suites/<suite>/
+  suite.sh             what the harness needs to know about the suite
+  seed.sql             deterministic seed, loaded into each app's database
+  contract.js          k6 contract test
+  load.js              k6 load scenarios
+  php/ go/ rust/       the three apps
+  RESULTS.md charts/   committed results of the last full run
+docker-compose.yml     Postgres for every app
+docker/                Postgres init script
+mise.toml              Node.js pin
+```
+
+## Mini Twitter
+
+The same small JSON API ("mini Twitter") built three times:
 
 | Directory | Stack | Port |
 |---|---|---|
-| `laravel-php/` | Laravel 13.45, PHP 8.6.0, Octane 2.26 on FrankenPHP 1.14.0 | 8001 |
-| `laravel-go/` | Laravel for Go 0.1.0 (`go.laravel.com`), Go 1.27.4 | 8002 |
-| `laravel-rust/` | Laravel for Rust 0.1.4 (`laravel-rust` crate), Rust 1.100.1 | 8003 |
+| `suites/twitter/php/` | Laravel PHP | 8001 |
+| `suites/twitter/go/` | Laravel for Go | 8002 |
+| `suites/twitter/rust/` | Laravel for Rust | 8003 |
 
-The shared page component lives in `frontend/Feed.tsx`; each app copies it unchanged.
+The shared page component lives in `suites/twitter/frontend/Feed.tsx`; each app copies it unchanged.
 
-## Results
+### Results
 
 On the `read` scenario, Laravel for Rust served 15,541 requests/s and Laravel for Go 13,893, about 5.2 and 4.7 times the 2,965 requests/s of Laravel PHP; on the `mixed` read/write scenario the ratios are 4.0 and 3.8, and on the trivial `health` endpoint 8.0 and 7.2. Rust had the lowest tail latency (read p99: 45.7 ms, against 85.0 ms for Go and 217.2 ms for PHP) and used the least memory and CPU in every scenario, while Go had a slightly lower median on `read` (9.8 ms against 11.0 ms). PHP used the most of both, about 200 to 250 MB and 7.6 to 9.8 busy cores.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="bench/charts/throughput-dark.svg">
-  <img alt="Throughput in requests per second for the health, read and mixed scenarios. Health: PHP 12,200, Go 88,032, Rust 98,026. Read: PHP 2,965, Go 13,893, Rust 15,541. Mixed: PHP 2,992, Go 11,352, Rust 12,090." src="bench/charts/throughput-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="suites/twitter/charts/throughput-dark.svg">
+  <img alt="Throughput in requests per second for the health, read and mixed scenarios. Health: PHP 12,200, Go 88,032, Rust 98,026. Read: PHP 2,965, Go 13,893, Rust 15,541. Mixed: PHP 2,992, Go 11,352, Rust 12,090." src="suites/twitter/charts/throughput-light.svg">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="bench/charts/latency-dark.svg">
-  <img alt="p50, p95 and p99 latency in ms. Read: PHP 61.1 / 183.0 / 217.2, Go 9.8 / 54.0 / 85.0, Rust 11.0 / 39.3 / 45.7. Mixed: PHP 61.1 / 187.0 / 226.1, Go 11.2 / 69.0 / 111.5, Rust 13.7 / 48.7 / 60.1." src="bench/charts/latency-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="suites/twitter/charts/latency-dark.svg">
+  <img alt="p50, p95 and p99 latency in ms. Read: PHP 61.1 / 183.0 / 217.2, Go 9.8 / 54.0 / 85.0, Rust 11.0 / 39.3 / 45.7. Mixed: PHP 61.1 / 187.0 / 226.1, Go 11.2 / 69.0 / 111.5, Rust 13.7 / 48.7 / 60.1." src="suites/twitter/charts/latency-light.svg">
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="bench/charts/resources-dark.svg">
-  <img alt="Peak memory in MB and mean CPU in % of one core per scenario. Memory: PHP 249.8 / 204.3 / 203.8, Go 89.0 / 126.3 / 115.3, Rust 44.4 / 109.8 / 106.6. CPU: PHP 985 / 778 / 757, Go 443 / 493 / 424, Rust 359 / 301 / 258." src="bench/charts/resources-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="suites/twitter/charts/resources-dark.svg">
+  <img alt="Peak memory in MB and mean CPU in % of one core per scenario. Memory: PHP 249.8 / 204.3 / 203.8, Go 89.0 / 126.3 / 115.3, Rust 44.4 / 109.8 / 106.6. CPU: PHP 985 / 778 / 757, Go 443 / 493 / 424, Rust 359 / 301 / 258." src="suites/twitter/charts/resources-light.svg">
 </picture>
 
-### Exact numbers
+#### Exact numbers
 
-Requests/s and latency over the whole scenario; latency of successful responses in ms; peak RSS of the server's process tree in MB; mean CPU in % of one core. The machine description is in [`bench/RESULTS.md`](bench/RESULTS.md).
+Requests/s and latency over the whole scenario; latency of successful responses in ms; peak RSS of the server's process tree in MB; mean CPU in % of one core. The machine description is in [`suites/twitter/RESULTS.md`](suites/twitter/RESULTS.md).
 
-#### health
+##### health
 
 | App | Requests/s | p50 (ms) | p95 (ms) | p99 (ms) | Error rate | Peak RSS (MB) | Mean CPU (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -41,7 +76,7 @@ Requests/s and latency over the whole scenario; latency of successful responses 
 | go | 88032 | 1.18 | 6.88 | 12.59 | 0.00 % | 89.0 | 443.2 |
 | rust | 98026 | 1.31 | 5.09 | 8.16 | 0.00 % | 44.4 | 358.7 |
 
-#### read
+##### read
 
 | App | Requests/s | p50 (ms) | p95 (ms) | p99 (ms) | Error rate | Peak RSS (MB) | Mean CPU (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -49,7 +84,7 @@ Requests/s and latency over the whole scenario; latency of successful responses 
 | go | 13893 | 9.80 | 53.96 | 85.02 | 0.00 % | 126.3 | 492.9 |
 | rust | 15541 | 11.01 | 39.31 | 45.72 | 0.00 % | 109.8 | 301.1 |
 
-#### mixed
+##### mixed
 
 | App | Requests/s | p50 (ms) | p95 (ms) | p99 (ms) | Error rate | Peak RSS (MB) | Mean CPU (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -57,7 +92,7 @@ Requests/s and latency over the whole scenario; latency of successful responses 
 | go | 11352 | 11.22 | 69.03 | 111.50 | 0.00 % | 115.3 | 424.3 |
 | rust | 12090 | 13.72 | 48.66 | 60.12 | 0.00 % | 106.6 | 257.9 |
 
-### How to read this
+#### How to read this
 
 - k6, Postgres and the app all ran on one machine (Apple M3 Pro, 12 cores), so the figures compare the apps with each other; they are not absolute capacity.
 - PHP ran under Octane on FrankenPHP with 20 workers, so at most 20 requests are in progress at once and the rest queue. Go and Rust handle requests concurrently with a database pool of 20. This is part of why PHP latency grows at 200 and 500 virtual users.
@@ -66,7 +101,59 @@ Requests/s and latency over the whole scenario; latency of successful responses 
 - Before the benchmark, the three apps passed the same 84-check contract test and returned identical JSON for the compared read endpoints.
 - Laravel for Go is at 0.1.0 and Laravel for Rust at 0.1.4: early releases.
 
-The charts and `bench/RESULTS.md` are written by `bench/report.sh` from the raw results of a full run (`bench/charts.py`, Python 3 standard library).
+The charts and `suites/twitter/RESULTS.md` are written by `bench/report.sh twitter` from the raw results of a full run (`bench/charts.py`, Python 3 standard library).
+
+### Databases and seed
+
+| App | Database | Test database |
+|---|---|---|
+| PHP | `mt_php` | `mt_php_test` |
+| Go | `mt_go` | `mt_go_test` |
+| Rust | `mt_rust` | `mt_rust_test` |
+
+The six databases are created on first start by `docker/postgres/init.sql` (see [Database](#database)). Run the app's migrations first (the tables come from each app), then:
+
+```sh
+bench/seed.sh twitter php    # or go, rust
+```
+
+It truncates `users`, `posts` and `follows` and loads `suites/twitter/seed.sql`: users 1..1001, 50 000 posts, 20 follows for each of users 1..1000. Data is deterministic and the script can be re-run at any time.
+
+### Running each app
+
+Start the database first (`docker compose up -d`).
+
+**Tests** (each app uses its own test database):
+
+```sh
+cd suites/twitter/php && php artisan test --compact
+cd suites/twitter/go && go test ./...
+cd suites/twitter/rust && cargo test
+```
+
+**Benchmark mode**: migrate, seed, then start the server in the foreground (it builds the frontend and the app first). Run from the repository root:
+
+| App | Commands | Feed page |
+|---|---|---|
+| PHP | `suites/twitter/php/bench-migrate.sh`, `bench/seed.sh twitter php`, `suites/twitter/php/bench-start.sh` | http://127.0.0.1:8001/ |
+| Go | `suites/twitter/go/bench-migrate.sh`, `bench/seed.sh twitter go`, `suites/twitter/go/bench-start.sh` | http://127.0.0.1:8002/ |
+| Rust | `suites/twitter/rust/bench-migrate.sh`, `bench/seed.sh twitter rust`, `suites/twitter/rust/bench-start.sh` | http://127.0.0.1:8003/ |
+
+Use `127.0.0.1`, not `localhost`: in production mode the Go app rejects other hosts.
+
+### What the harness runs for this suite
+
+The contract run saves the bodies of `/api/posts`, `/api/posts?page=7`, `/api/posts/123`, `/api/users/1/timeline` and `/api/users/1/timeline?page=3` on each app and compares them across the apps. `suites/twitter/contract.js` has one k6 check per **[C]** behavior of the spec, against the freshly seeded data.
+
+The load run plays these scenarios of `suites/twitter/load.js`, in this order, after a 10 s warm-up (read mix, 20 VUs, discarded):
+
+| Scenario | Requests |
+|---|---|
+| `health` | `GET /api/health` only |
+| `read` | 50 % `GET /api/posts?page=1..50`, 30 % `GET /api/posts/1..50000`, 20 % `GET /api/users/1..1000/timeline` |
+| `mixed` | 90 % the read mix, 8 % `POST /api/posts` (random author, body `bench post`), 2 % `POST /api/users/{id}/follow` (random target and follower, never equal) |
+
+Each scenario ramps 10 s to 50 VUs and holds 30 s, then 200 VUs, then 500 VUs (2 minutes), with no pause between requests. Success is a 200, 201 or 204; every other status, timeout or connection failure counts as an error. Nothing aborts a run on errors. A full run takes about 7 minutes per app, plus build time.
 
 ## Versions
 
@@ -90,102 +177,82 @@ Versions installed when the apps were built and benchmarked (2026-12-02).
 
 ## Database
 
-One Postgres 19 container serves all three apps:
+One Postgres 19 container serves every app of every suite:
 
 ```sh
 docker compose up -d
 ```
 
-Connection values, identical for every app: host `127.0.0.1`, port `54329`, user `bench`, password `bench` (for example `postgres://bench:bench@127.0.0.1:54329/mt_go`).
+Connection values, identical for every app: host `127.0.0.1`, port `54329`, user `bench`, password `bench` (for example `postgres://bench:bench@127.0.0.1:54329/mt_go`). Each suite's `suite.sh` sets the prefix of its databases (`DB_PREFIX`); the database of an app is `<prefix>_<app>`.
 
-| App | Database | Test database |
-|---|---|---|
-| PHP | `mt_php` | `mt_php_test` |
-| Go | `mt_go` | `mt_go_test` |
-| Rust | `mt_rust` | `mt_rust_test` |
+The databases are created on first start by `docker/postgres/init.sql`, which only runs when the data volume is created. To recreate them from scratch: `docker compose down -v && docker compose up -d` (this deletes every database).
 
-The six databases are created on first start by `docker/postgres/init.sql`. To recreate them from scratch: `docker compose down -v && docker compose up -d`.
+## Benchmark harness
 
-## Seeding
+Everything lives in `bench/` and needs k6, `curl`, `jq`, `lsof` and `perl` on the host (macOS has the last three). Start the database first (`docker compose up -d`) and stop any app you started by hand: the scripts refuse to start if port 8001, 8002 or 8003 is taken. Each script takes the suite as its first argument, then the apps to run (`php`, `go`, `rust`; default all three), and works from any directory. Without a suite, or with an unknown one, it prints its usage and the suites found under `suites/`.
 
-Run the app's migrations first (the tables come from each app), then:
+The harness drives each app through two executables at its root: `bench-migrate.sh` (run migrations, idempotent) and `bench-start.sh` (build, then `exec` the server in benchmark mode in the foreground). The app must answer `GET /api/health` with 200 once it is up, on its stack's port.
 
-```sh
-bench/seed.sh php    # or go, rust
-```
-
-It truncates `users`, `posts` and `follows` and loads `bench/seed.sql`: users 1..1001, 50 000 posts, 20 follows for each of users 1..1000. Data is deterministic and the script can be re-run at any time.
-
-## Running each app
-
-Start the database first (`docker compose up -d`).
-
-**Tests** (each suite uses its own test database):
-
-```sh
-cd laravel-php && php artisan test --compact
-cd laravel-go && go test ./...
-cd laravel-rust && cargo test
-```
-
-**Benchmark mode**: migrate, seed, then start the server in the foreground (it builds the frontend and the app first). Run from the repository root:
-
-| App | Commands | Feed page |
-|---|---|---|
-| PHP | `laravel-php/bench-migrate.sh`, `bench/seed.sh php`, `laravel-php/bench-start.sh` | http://127.0.0.1:8001/ |
-| Go | `laravel-go/bench-migrate.sh`, `bench/seed.sh go`, `laravel-go/bench-start.sh` | http://127.0.0.1:8002/ |
-| Rust | `laravel-rust/bench-migrate.sh`, `bench/seed.sh rust`, `laravel-rust/bench-start.sh` | http://127.0.0.1:8003/ |
-
-Use `127.0.0.1`, not `localhost`: in production mode the Go app rejects other hosts.
-
-## Benchmark
-
-Everything lives in `bench/` and needs k6, `curl`, `jq`, `lsof` and `perl` on the host (macOS has the last three). Start the database first (`docker compose up -d`) and stop any app you started by hand: the scripts refuse to start if port 8001, 8002 or 8003 is taken. The scripts drive each app through two executables at its root: `bench-migrate.sh` (run migrations, idempotent) and `bench-start.sh` (build, then `exec` the server in benchmark mode in the foreground). Each script takes the apps to run as arguments (`php`, `go`, `rust`; default all three) and works from any directory.
-
-For every app, in turn and never two at once, both runners do the same clean start: `bench-migrate.sh`, `bench/seed.sh <app>`, `bench-start.sh` in the background in its own process group, then wait for `GET /api/health` to answer 200 (up to 10 minutes, since the first start compiles; the server log tail is printed if it dies or times out). When done they stop the whole server process tree (SIGTERM, SIGKILL after 15 s) and check the port is free.
+For every app, in turn and never two at once, both runners do the same clean start: `bench-migrate.sh`, `bench/seed.sh <suite> <app>`, `bench-start.sh` in the background in its own process group, then wait for `GET /api/health` to answer 200 (up to 10 minutes, since the first start compiles; the server log tail is printed if it dies or times out). When done they stop the whole server process tree (SIGTERM, SIGKILL after 15 s) and check the port is free.
 
 ### 1. Contract: `bench/contract.sh`
 
 ```sh
-bench/contract.sh            # or: bench/contract.sh go rust
+bench/contract.sh twitter            # or: bench/contract.sh twitter go rust
 ```
 
-For each app: clean start, save the bodies of `/api/posts`, `/api/posts?page=7`, `/api/posts/123`, `/api/users/1/timeline` and `/api/users/1/timeline?page=3`, run `bench/contract.js` (one k6 check per **[C]** behavior of the spec, against the freshly seeded data), stop the app. Then it compares the saved bodies across the apps after JSON parsing (key order ignored) and prints the first difference. It exits non-zero if any app fails to start, fails a check, or differs from the others; one failing app does not stop the others. Output: `bench/results/contract/<app>/` (`contract.log`, `server.log`, saved bodies). The contract must pass on all three apps before any load run.
+For each app: clean start, save the bodies of the suite's `CONTRACT_URLS`, run the suite's `contract.js`, stop the app. Then it compares the saved bodies across the apps after JSON parsing (key order ignored) and prints the first difference. It exits non-zero if any app fails to start, fails a check, or differs from the others; one failing app does not stop the others. Output: `bench/results/<suite>/contract/<app>/` (`contract.log`, `server.log`, saved bodies). The contract must pass on all three apps before any load run.
 
-To run the contract alone against an app you started yourself on a freshly seeded database: `BASE_URL=http://127.0.0.1:8002 k6 run bench/contract.js`. It writes, so reseed before running it again.
+To run the contract alone against an app you started yourself on a freshly seeded database: `BASE_URL=http://127.0.0.1:8002 k6 run suites/twitter/contract.js`. It writes, so reseed before running it again.
 
 ### 2. Load: `bench/run.sh`
 
 ```sh
-bench/run.sh                 # about 7 minutes per app, plus build time
+bench/run.sh twitter
 ```
 
-For each app: clean start, a 10 s warm-up (read mix, 20 VUs, discarded), then the scenarios of `bench/load.js` in this order, then stop the app:
+For each app: clean start, a warm-up (the suite's `load.js` with `WARMUP=1`, discarded), then `load.js` once per scenario of the suite's `SCENARIOS`, in order, then stop the app. While a scenario runs, the RSS and CPU time of the server's whole process tree (Octane's FrankenPHP children included) are sampled once per second.
 
-| Scenario | Requests |
-|---|---|
-| `health` | `GET /api/health` only |
-| `read` | 50 % `GET /api/posts?page=1..50`, 30 % `GET /api/posts/1..50000`, 20 % `GET /api/users/1..1000/timeline` |
-| `mixed` | 90 % the read mix, 8 % `POST /api/posts` (random author, body `bench post`), 2 % `POST /api/users/{id}/follow` (random target and follower, never equal) |
-
-Each scenario ramps 10 s to 50 VUs and holds 30 s, then 200 VUs, then 500 VUs (2 minutes), with no pause between requests. Success is a 200, 201 or 204; every other status, timeout or connection failure counts as an error. Nothing aborts a run on errors. While a scenario runs, the RSS and CPU time of the server's whole process tree (Octane's FrankenPHP children included) are sampled once per second.
-
-Results land in `bench/results/` (ignored by git):
+Results land in `bench/results/<suite>/` (ignored by git):
 
 - `<app>/<scenario>.json`: k6 summary, with per-endpoint latency, request counts and error rates (`http_req_duration{endpoint:…}`, `errors{endpoint:…}`)
 - `<app>/<scenario>.resources.csv`: one row per second (`procs`, `rss_kb`, `cpu_time_s`, `cpu_pct`)
 - `<app>/<scenario>.log`, `<app>/server.log`: k6 and server output
 - `machine.txt`: CPU, cores, RAM, OS, k6 version, date
 
-`QUICK=1 bench/run.sh` shortens every stage to a few seconds at 2 to 6 VUs. It only checks that the tooling works; its numbers mean nothing.
+An app's previous results are deleted when its run starts. `QUICK=1 bench/run.sh twitter` shortens every stage to a few seconds at 2 to 6 VUs. It only checks that the tooling works; its numbers mean nothing.
 
 ### 3. Report: `bench/report.sh`
 
 ```sh
-bench/report.sh
+bench/report.sh twitter
 ```
 
-Prints one markdown table per scenario, one row per app: requests/s, p50, p95 and p99 latency of successful requests (ms), error rate, peak RSS of the process tree (MB) and mean CPU (% of one core, so 400 % means four busy cores). A missing app or scenario shows `n/a`. The same text, with the machine description, goes to `bench/results/report.md`. After a full run (not `QUICK=1`) it also writes the committed copies used by this README: `bench/RESULTS.md` and, with `python3` (standard library only), the light and dark SVG charts in `bench/charts/`. The same results always give byte-identical files.
+Prints one markdown table per scenario, one row per app: requests/s, p50, p95 and p99 latency of successful requests (ms), error rate, peak RSS of the process tree (MB) and mean CPU (% of one core, so 400 % means four busy cores). A missing app or scenario shows `n/a`. The same text, with the machine description, goes to `bench/results/<suite>/report.md`. After a full run (not `QUICK=1`) it also writes the committed copies used by this README: `suites/<suite>/RESULTS.md` and, with `python3` (standard library only), the light and dark SVG charts in `suites/<suite>/charts/`. The same results always give byte-identical files.
+
+### Overrides
+
+Environment variables, mainly to test the scripts with a stand-in server:
+
+| Variable | Effect |
+|---|---|
+| `BENCH_RESULTS_DIR` | replaces `bench/results/<suite>` for `run.sh` and `report.sh` |
+| `BENCH_CONTRACT_DIR` | replaces `bench/results/<suite>/contract` for `contract.sh` |
+| `BENCH_DIR_PHP`, `BENCH_DIR_GO`, `BENCH_DIR_RUST` | app directory (default `suites/<suite>/<app>`) |
+| `BENCH_PORT_PHP`, `BENCH_PORT_GO`, `BENCH_PORT_RUST` | port (default 8001, 8002, 8003) |
+| `BENCH_SEED_CMD` | command run as `<cmd> <app>` to reseed (default `bench/seed.sh <suite> <app>`) |
+| `BENCH_HEALTH_TIMEOUT` | seconds to wait for `/api/health` after start (default 600) |
+| `BENCH_STOP_TIMEOUT` | seconds between SIGTERM and SIGKILL when stopping (default 15) |
+
+### What a suite provides
+
+A suite is a directory `suites/<suite>/` with:
+
+- `php/`, `go/`, `rust/`: the apps, each with `bench-migrate.sh` and `bench-start.sh` and serving `GET /api/health` on its stack's port.
+- `seed.sql`: loaded by `bench/seed.sh` into `<DB_PREFIX>_<app>` after the app's migrations. The databases must exist (see [Database](#database)).
+- `contract.js`: run by k6 with `BASE_URL`; it must exit non-zero when a check fails. Lines starting with `FAIL ` and lines containing `contract check` are echoed to the console.
+- `load.js`: run by k6 with `BASE_URL`, `SCENARIO` (one of `SCENARIOS`), `WARMUP=1` for the warm-up, `QUICK=1` for short stages, and `SUMMARY_JSON`, the path where its `handleSummary` must write the k6 summary. The report reads `http_reqs`, `http_req_duration{expected_response:true}` and the `errors` rate (`http_req_failed` if there is no `errors` metric).
+- `suite.sh`: bash assignments read by the harness; `suites/twitter/suite.sh` documents each one.
 
 ### Caveat
 

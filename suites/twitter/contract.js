@@ -1,6 +1,6 @@
 // Contract test: every [C] behavior of the spec's inventory, against a freshly seeded database.
 //
-//   BASE_URL=http://127.0.0.1:8001 k6 run bench/contract.js
+//   BASE_URL=http://127.0.0.1:8001 k6 run suites/twitter/contract.js
 //
 // One VU, one iteration. Read-only checks run first, then the writes, in an order that keeps
 // every expected value of the spec true. Any failed check fails the run (threshold on `checks`).

@@ -14,7 +14,7 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        // Feed.tsx is copied unchanged from the shared frontend/ directory.
+        // Feed.tsx is copied unchanged from the shared suites/twitter/frontend/ directory.
         ignorePatterns: ['**/*.md', 'resources/views/**', 'resources/js/pages/Feed.tsx'],
     },
     plugins: lazyPlugins(() => [

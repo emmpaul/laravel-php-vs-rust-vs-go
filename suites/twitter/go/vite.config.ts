@@ -14,7 +14,7 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        // Feed.tsx is copied unchanged from the monorepo's frontend/Feed.tsx.
+        // Feed.tsx is copied unchanged from the monorepo's suites/twitter/frontend/Feed.tsx.
         ignorePatterns: ['**/*.md', 'resources/views/**', 'resources/js/pages/Feed.tsx'],
     },
     plugins: lazyPlugins(() => [
