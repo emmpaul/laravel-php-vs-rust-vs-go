@@ -5,6 +5,7 @@ This repository compares three stacks by building the same application once in e
 | Suite | Directory | What it is |
 |---|---|---|
 | Mini Twitter | `suites/twitter/` | A small JSON API (posts, timelines, follows) and a feed page |
+| Mini shop | `suites/shop/` | A small JSON API (products, orders) whose checkout is a multi-table transaction with row locks |
 
 The three stacks, the same in every suite:
 
@@ -154,6 +155,109 @@ The load run plays these scenarios of `suites/twitter/load.js`, in this order, a
 | `mixed` | 90 % the read mix, 8 % `POST /api/posts` (random author, body `bench post`), 2 % `POST /api/users/{id}/follow` (random target and follower, never equal) |
 
 Each scenario ramps 10 s to 50 VUs and holds 30 s, then 200 VUs, then 500 VUs (2 minutes), with no pause between requests. Success is a 200, 201 or 204; every other status, timeout or connection failure counts as an error. Nothing aborts a run on errors. A full run takes about 7 minutes per app, plus build time.
+
+## Mini shop
+
+The same small JSON API ("mini shop") built three times, in `suites/shop/php/`, `suites/shop/go/` and `suites/shop/rust/`. Mini Twitter measures paginated reads and small independent writes; this suite measures what it leaves out: a checkout that locks product rows and writes three tables in one transaction, contention on a few hot rows, nested input validation and nested JSON. The full specification, with the list of behaviors every app implements, is [`suites/shop/SPEC.md`](suites/shop/SPEC.md). There is no frontend page.
+
+A checkout (`POST /api/orders`) runs the same statements in the three apps: one `SELECT … FOR UPDATE` of the ordered products in ascending id order, one stock `UPDATE` per item, one `INSERT` for the order, one multi-row `INSERT` for its items, then the order is read back for the response. Locking in a fixed order rules out deadlocks, so no app retries.
+
+### Results
+
+The gap between the stacks shrinks as the database does more of the work. On `browse` (reads only), Laravel for Go served 15,464 requests/s and Laravel for Rust 15,091, about 4.5 and 4.4 times the 3,419 requests/s of Laravel PHP, close to the ratios of mini Twitter's `read` scenario. On `checkout` (one transaction per request, products spread over the catalogue) the ratios fall to 2.7 and 2.9 (PHP 1,121, Go 3,037, Rust 3,271). On `hot`, where every order competes for the same 10 products and requests wait on row locks, they fall to 2.0 and 2.1 (PHP 676, Go 1,337, Rust 1,413).
+
+Rust had the lowest tail latency in the three scenarios (p99 on `checkout`: 208.2 ms, against 313.5 ms for Go and 684.4 ms for PHP) and used the least CPU; Go had the lowest median on `browse` and `checkout`. Under `hot` the apps mostly wait: mean CPU drops to about half a core for Rust, one core for Go and two for PHP.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="suites/shop/charts/throughput-dark.svg">
+  <img alt="Throughput in requests per second for the browse, checkout and hot scenarios. Browse: PHP 3,419, Go 15,464, Rust 15,091. Checkout: PHP 1,121, Go 3,037, Rust 3,271. Hot: PHP 676, Go 1,337, Rust 1,413." src="suites/shop/charts/throughput-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="suites/shop/charts/latency-dark.svg">
+  <img alt="p50, p95 and p99 latency in ms. Browse: PHP 52.5 / 158.9 / 188.7, Go 5.8 / 60.7 / 106.7, Rust 7.5 / 65.8 / 75.9. Checkout: PHP 168.8 / 467.2 / 684.4, Go 52.7 / 224.9 / 313.5, Rust 56.3 / 158.8 / 208.2. Hot: PHP 279.0 / 767.1 / 831.6, Go 120.2 / 492.8 / 696.0, Rust 121.0 / 413.8 / 521.0." src="suites/shop/charts/latency-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="suites/shop/charts/resources-dark.svg">
+  <img alt="Peak memory in MB and mean CPU in % of one core per scenario. Memory: PHP 251.3 / 219.5 / 200.0, Go 144.2 / 132.5 / 104.6, Rust 127.6 / 122.8 / 107.5. CPU: PHP 815 / 505 / 195, Go 461 / 313 / 103, Rust 259 / 213 / 54." src="suites/shop/charts/resources-light.svg">
+</picture>
+
+#### Exact numbers
+
+Same columns as mini Twitter. The machine description is in [`suites/shop/RESULTS.md`](suites/shop/RESULTS.md).
+
+##### browse
+
+| App | Requests/s | p50 (ms) | p95 (ms) | p99 (ms) | Error rate | Peak RSS (MB) | Mean CPU (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| php | 3419 | 52.45 | 158.86 | 188.66 | 0.00 % | 251.3 | 814.9 |
+| go | 15464 | 5.79 | 60.72 | 106.73 | 0.00 % | 144.2 | 460.7 |
+| rust | 15091 | 7.49 | 65.80 | 75.92 | 0.00 % | 127.6 | 258.7 |
+
+##### checkout
+
+| App | Requests/s | p50 (ms) | p95 (ms) | p99 (ms) | Error rate | Peak RSS (MB) | Mean CPU (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| php | 1121 | 168.81 | 467.17 | 684.43 | 0.00 % | 219.5 | 505.1 |
+| go | 3037 | 52.72 | 224.91 | 313.48 | 0.00 % | 132.5 | 313.4 |
+| rust | 3271 | 56.25 | 158.76 | 208.15 | 0.00 % | 122.8 | 212.8 |
+
+##### hot
+
+| App | Requests/s | p50 (ms) | p95 (ms) | p99 (ms) | Error rate | Peak RSS (MB) | Mean CPU (%) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| php | 676 | 279.00 | 767.08 | 831.60 | 0.00 % | 200.0 | 195.0 |
+| go | 1337 | 120.23 | 492.79 | 696.02 | 0.00 % | 104.6 | 103.1 |
+| rust | 1413 | 121.02 | 413.77 | 521.03 | 0.00 % | 107.5 | 54.2 |
+
+#### How to read this
+
+- Same machine, same benchmark mode and same caveats as mini Twitter: k6, Postgres and the app share one machine, PHP runs 20 Octane workers, Go and Rust use a database pool of 20.
+- Under `checkout` and even more under `hot`, part of each request is spent in Postgres or waiting for a row lock, which no framework can shorten. That is why the ratios shrink; it is a property of the workload, not a defect of the faster stacks.
+- Every run had a 0 % error rate. A 409 (not enough stock) would count as an error: the seeded stock is one billion units per product, so no order can run short under load.
+- Before the benchmark, the three apps passed the same 108-check contract test and returned identical JSON for eight compared read URLs. The contract includes two concurrency checks: 20 simultaneous orders for a product with 5 units in stock give exactly 5 successes and 15 refusals, and 20 simultaneous orders listing two products in opposite orders all succeed.
+- The apps' own tests run each test inside one database transaction, so they cannot exercise real concurrency; the two checks above are proven only by the contract run.
+
+### Databases and seed
+
+| App | Database | Test database |
+|---|---|---|
+| PHP | `shop_php` | `shop_php_test` |
+| Go | `shop_go` | `shop_go_test` |
+| Rust | `shop_rust` | `shop_rust_test` |
+
+`docker/postgres/init.sql` creates them on first start. On a Postgres volume created before this suite existed, create them once by hand:
+
+```sh
+grep '^CREATE DATABASE shop' docker/postgres/init.sql | docker compose exec -T postgres psql -U bench -d bench
+```
+
+Run the app's migrations first, then `bench/seed.sh shop php` (or `go`, `rust`). It truncates `users`, `products`, `orders` and `order_items` and loads `suites/shop/seed.sql`: users 1..1001, 10 002 products, 40 000 orders with 120 000 items. Data is deterministic.
+
+### Running each app
+
+```sh
+cd suites/shop/php && php artisan test --compact
+cd suites/shop/go && go test ./...
+cd suites/shop/rust && cargo test
+```
+
+Benchmark mode works as in mini Twitter, from the repository root: `suites/shop/<app>/bench-migrate.sh`, `bench/seed.sh shop <app>`, `suites/shop/<app>/bench-start.sh`. The whole suite: `bench/contract.sh shop`, `bench/run.sh shop`, `bench/report.sh shop`.
+
+### What the harness runs for this suite
+
+The contract run compares `/api/products`, `/api/products?page=7`, `/api/products/123`, `/api/orders/1`, `/api/orders/5`, `/api/users/1/orders`, `/api/users/1/orders?page=2` and `/api/users/5/orders` across the apps.
+
+The load run plays these scenarios of `suites/shop/load.js`, in this order, after a 10 s warm-up (browse mix, 20 VUs, discarded):
+
+| Scenario | Requests |
+|---|---|
+| `browse` | 40 % `GET /api/products?page=1..500`, 30 % `GET /api/products/1..10000`, 20 % `GET /api/orders/1..40000`, 10 % `GET /api/users/1..1000/orders` |
+| `checkout` | `POST /api/orders` only: random user, 1 to 5 distinct products from 11..10000, quantity 1 to 3 each |
+| `hot` | `POST /api/orders` only: random user, 1 to 3 distinct products from 1..10, quantity 1 to 3 each |
+
+Same stages as mini Twitter (50, 200, then 500 VUs). Success is a 200 or 201.
 
 ## Versions
 

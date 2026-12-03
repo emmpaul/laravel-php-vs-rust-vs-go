@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="388" viewBox="0 0 900 388" role="img" aria-labelledby="title desc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">Latency of successful requests, p50 / p95 / p99 (lower is better)</title>
+<desc id="desc">browse browse: php 52.5, go 5.8, rust 7.5 (ms p50).; browse browse: php 158.9, go 60.7, rust 65.8 (ms p95).; browse browse: php 188.7, go 106.7, rust 75.9 (ms p99).; checkout checkout: php 168.8, go 52.7, rust 56.3 (ms p50).; checkout checkout: php 467.2, go 224.9, rust 158.8 (ms p95).; checkout checkout: php 684.4, go 313.5, rust 208.1 (ms p99).; hot hot: php 279.0, go 120.2, rust 121.0 (ms p50).; hot hot: php 767.1, go 492.8, rust 413.8 (ms p95).; hot hot: php 831.6, go 696.0, rust 521.0 (ms p99).</desc>
+<rect width="900" height="388" rx="6" fill="#ffffff"/>
+<text x="24" y="40" font-size="17" fill="#1f2328" text-anchor="start" font-weight="600">Latency of successful requests, p50 / p95 / p99 (lower is better)</text>
+<text x="24" y="62" font-size="13" fill="#59636e" text-anchor="start">Milliseconds over the whole run including ramps; same scale in all panels</text>
+<rect x="24" y="78" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="42" y="88" font-size="13" fill="#1f2328" text-anchor="start">Laravel PHP (Octane, FrankenPHP)</text>
+<rect x="282.32" y="78" width="12" height="12" rx="2" fill="#00b894"/>
+<text x="300.32" y="88" font-size="13" fill="#1f2328" text-anchor="start">Laravel for Go</text>
+<rect x="418.96" y="78" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="436.96" y="88" font-size="13" fill="#1f2328" text-anchor="start">Laravel for Rust</text>
+<text x="24" y="121" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">browse scenario</text>
+<line x1="88" y1="134" x2="88" y2="328" stroke="#c2c2c2" stroke-width="1"/>
+<text x="88" y="344" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<line x1="117.47" y1="134" x2="117.47" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="117.47" y="344" font-size="11" fill="#59636e" text-anchor="middle">200</text>
+<line x1="146.93" y1="134" x2="146.93" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="146.93" y="344" font-size="11" fill="#59636e" text-anchor="middle">400</text>
+<line x1="176.4" y1="134" x2="176.4" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="176.4" y="344" font-size="11" fill="#59636e" text-anchor="middle">600</text>
+<line x1="205.87" y1="134" x2="205.87" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="205.87" y="344" font-size="11" fill="#59636e" text-anchor="middle">800</text>
+<line x1="235.33" y1="134" x2="235.33" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="235.33" y="344" font-size="11" fill="#59636e" text-anchor="middle">1000</text>
+<text x="161.67" y="364" font-size="12" fill="#59636e" text-anchor="middle">Latency (ms)</text>
+<text x="24" y="170" font-size="13" fill="#1f2328" text-anchor="start">p50</text>
+<path d="M88 142H91.73Q95.73 142 95.73 146V152Q95.73 156 91.73 156H88Z" fill="#257de0"/>
+<text x="100.73" y="153.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">52.5</text>
+<path d="M88 158H88Q88.85 158 88.85 158.85V171.15Q88.85 172 88 172H88Z" fill="#00b894"/>
+<text x="93.85" y="169.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">5.8</text>
+<path d="M88 174H88Q89.1 174 89.1 175.1V186.9Q89.1 188 88 188H88Z" fill="#f47230"/>
+<text x="94.1" y="185.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">7.5</text>
+<text x="24" y="236" font-size="13" fill="#1f2328" text-anchor="start">p95</text>
+<path d="M88 208H107.4Q111.4 208 111.4 212V218Q111.4 222 107.4 222H88Z" fill="#257de0"/>
+<text x="116.4" y="219.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">158.9</text>
+<path d="M88 224H92.95Q96.95 224 96.95 228V234Q96.95 238 92.95 238H88Z" fill="#00b894"/>
+<text x="101.95" y="235.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">60.7</text>
+<path d="M88 240H93.69Q97.69 240 97.69 244V250Q97.69 254 93.69 254H88Z" fill="#f47230"/>
+<text x="102.69" y="251.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">65.8</text>
+<text x="24" y="302" font-size="13" fill="#1f2328" text-anchor="start">p99</text>
+<path d="M88 274H111.8Q115.8 274 115.8 278V284Q115.8 288 111.8 288H88Z" fill="#257de0"/>
+<text x="120.8" y="285.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">188.7</text>
+<path d="M88 290H99.72Q103.72 290 103.72 294V300Q103.72 304 99.72 304H88Z" fill="#00b894"/>
+<text x="108.72" y="301.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">106.7</text>
+<path d="M88 306H95.19Q99.19 306 99.19 310V316Q99.19 320 95.19 320H88Z" fill="#f47230"/>
+<text x="104.19" y="317.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">75.9</text>
+<text x="321.33" y="121" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">checkout scenario</text>
+<line x1="385.33" y1="134" x2="385.33" y2="328" stroke="#c2c2c2" stroke-width="1"/>
+<text x="385.33" y="344" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<line x1="414.8" y1="134" x2="414.8" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="414.8" y="344" font-size="11" fill="#59636e" text-anchor="middle">200</text>
+<line x1="444.27" y1="134" x2="444.27" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="444.27" y="344" font-size="11" fill="#59636e" text-anchor="middle">400</text>
+<line x1="473.73" y1="134" x2="473.73" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="473.73" y="344" font-size="11" fill="#59636e" text-anchor="middle">600</text>
+<line x1="503.2" y1="134" x2="503.2" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="503.2" y="344" font-size="11" fill="#59636e" text-anchor="middle">800</text>
+<line x1="532.67" y1="134" x2="532.67" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="532.67" y="344" font-size="11" fill="#59636e" text-anchor="middle">1000</text>
+<text x="459" y="364" font-size="12" fill="#59636e" text-anchor="middle">Latency (ms)</text>
+<text x="321.33" y="170" font-size="13" fill="#1f2328" text-anchor="start">p50</text>
+<path d="M385.33 142H406.21Q410.21 142 410.21 146V152Q410.21 156 406.21 156H385.33Z" fill="#257de0"/>
+<text x="415.21" y="153.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">168.8</text>
+<path d="M385.33 158H389.1Q393.1 158 393.1 162V168Q393.1 172 389.1 172H385.33Z" fill="#00b894"/>
+<text x="398.1" y="169.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">52.7</text>
+<path d="M385.33 174H389.62Q393.62 174 393.62 178V184Q393.62 188 389.62 188H385.33Z" fill="#f47230"/>
+<text x="398.62" y="185.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">56.3</text>
+<text x="321.33" y="236" font-size="13" fill="#1f2328" text-anchor="start">p95</text>
+<path d="M385.33 208H450.16Q454.16 208 454.16 212V218Q454.16 222 450.16 222H385.33Z" fill="#257de0"/>
+<text x="459.16" y="219.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">467.2</text>
+<path d="M385.33 224H414.47Q418.47 224 418.47 228V234Q418.47 238 414.47 238H385.33Z" fill="#00b894"/>
+<text x="423.47" y="235.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">224.9</text>
+<path d="M385.33 240H404.72Q408.72 240 408.72 244V250Q408.72 254 404.72 254H385.33Z" fill="#f47230"/>
+<text x="413.72" y="251.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">158.8</text>
+<text x="321.33" y="302" font-size="13" fill="#1f2328" text-anchor="start">p99</text>
+<path d="M385.33 274H482.17Q486.17 274 486.17 278V284Q486.17 288 482.17 288H385.33Z" fill="#257de0"/>
+<text x="491.17" y="285.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">684.4</text>
+<path d="M385.33 290H427.52Q431.52 290 431.52 294V300Q431.52 304 427.52 304H385.33Z" fill="#00b894"/>
+<text x="436.52" y="301.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">313.5</text>
+<path d="M385.33 306H412Q416 306 416 310V316Q416 320 412 320H385.33Z" fill="#f47230"/>
+<text x="421" y="317.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">208.1</text>
+<text x="618.67" y="121" font-size="14" fill="#1f2328" text-anchor="start" font-weight="600">hot scenario</text>
+<line x1="682.67" y1="134" x2="682.67" y2="328" stroke="#c2c2c2" stroke-width="1"/>
+<text x="682.67" y="344" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<line x1="712.13" y1="134" x2="712.13" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="712.13" y="344" font-size="11" fill="#59636e" text-anchor="middle">200</text>
+<line x1="741.6" y1="134" x2="741.6" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="741.6" y="344" font-size="11" fill="#59636e" text-anchor="middle">400</text>
+<line x1="771.07" y1="134" x2="771.07" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="771.07" y="344" font-size="11" fill="#59636e" text-anchor="middle">600</text>
+<line x1="800.53" y1="134" x2="800.53" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="800.53" y="344" font-size="11" fill="#59636e" text-anchor="middle">800</text>
+<line x1="830" y1="134" x2="830" y2="328" stroke="#e7e7e7" stroke-width="1"/>
+<text x="830" y="344" font-size="11" fill="#59636e" text-anchor="middle">1000</text>
+<text x="756.33" y="364" font-size="12" fill="#59636e" text-anchor="middle">Latency (ms)</text>
+<text x="618.67" y="170" font-size="13" fill="#1f2328" text-anchor="start">p50</text>
+<path d="M682.67 142H719.77Q723.77 142 723.77 146V152Q723.77 156 719.77 156H682.67Z" fill="#257de0"/>
+<text x="728.77" y="153.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">279.0</text>
+<path d="M682.67 158H696.38Q700.38 158 700.38 162V168Q700.38 172 696.38 172H682.67Z" fill="#00b894"/>
+<text x="705.38" y="169.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">120.2</text>
+<path d="M682.67 174H696.5Q700.5 174 700.5 178V184Q700.5 188 696.5 188H682.67Z" fill="#f47230"/>
+<text x="705.5" y="185.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">121.0</text>
+<text x="618.67" y="236" font-size="13" fill="#1f2328" text-anchor="start">p95</text>
+<path d="M682.67 208H791.68Q795.68 208 795.68 212V218Q795.68 222 791.68 222H682.67Z" fill="#257de0"/>
+<text x="800.68" y="219.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">767.1</text>
+<path d="M682.67 224H751.27Q755.27 224 755.27 228V234Q755.27 238 751.27 238H682.67Z" fill="#00b894"/>
+<text x="760.27" y="235.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">492.8</text>
+<path d="M682.67 240H739.63Q743.63 240 743.63 244V250Q743.63 254 739.63 254H682.67Z" fill="#f47230"/>
+<text x="748.63" y="251.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">413.8</text>
+<text x="618.67" y="302" font-size="13" fill="#1f2328" text-anchor="start">p99</text>
+<path d="M682.67 274H801.19Q805.19 274 805.19 278V284Q805.19 288 801.19 288H682.67Z" fill="#257de0"/>
+<text x="810.19" y="285.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">831.6</text>
+<path d="M682.67 290H781.21Q785.21 290 785.21 294V300Q785.21 304 781.21 304H682.67Z" fill="#00b894"/>
+<text x="790.21" y="301.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">696.0</text>
+<path d="M682.67 306H755.43Q759.43 306 759.43 310V316Q759.43 320 755.43 320H682.67Z" fill="#f47230"/>
+<text x="764.43" y="317.5" font-size="12" fill="#1f2328" text-anchor="start" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">521.0</text>
+</svg>
